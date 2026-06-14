@@ -1,0 +1,31 @@
+{% extends 'tasks/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-4">
+    <h2 class="mb-3">تسجيل الدخول</h2>
+    <form method="post" autocomplete="off">
+      {% csrf_token %}
+
+      <!-- حقول وهمية لإيقاف autofill -->
+      <input type="text" name="fakeusernameremembered" style="display:none">
+      <input type="password" name="fakepasswordremembered" style="display:none">
+
+      {% for message in messages %}
+        <div class="alert alert-danger">{{ message }}</div>
+      {% endfor %}
+
+      <div class="mb-3">
+        <label for="username" class="form-label">اسم المستخدم</label>
+        <input type="text" name="username" class="form-control" required autocomplete="new-username">
+      </div>
+      <div class="mb-3">
+        <label for="password" class="form-label">كلمة المرور</label>
+        <input type="password" name="password" class="form-control" required autocomplete="new-password">
+      </div>
+      <button type="submit" class="btn btn-primary w-100">تسجيل الدخول</button>
+    </form>
+    <p class="mt-3">لا تملك حساب؟ <a href="{% url 'register' %}">إنشاء حساب</a></p>
+  </div>
+</div>
+{% endblock %}

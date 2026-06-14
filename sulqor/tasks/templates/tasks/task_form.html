@@ -1,0 +1,46 @@
+{% extends 'tasks/base.html' %}
+
+{% block content %}
+<div class="card mx-auto" style="max-width: 600px;">
+    <div class="card-header bg-primary text-white">
+        <h4 class="mb-0">{{ action }} مهمة</h4>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="title" class="form-label">عنوان المهمة</label>
+                <input type="text" name="title" id="title" class="form-control" value="{{ task.title|default:'' }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="description" class="form-label">الوصف</label>
+                <textarea name="description" id="description" class="form-control" rows="3">{{ task.description|default:'' }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="status" class="form-label">الحالة</label>
+                <select name="status" id="status" class="form-select" required>
+                    <option value="pending" {% if task.status == 'pending' %}selected{% endif %}>غير مكتملة</option>
+                    <option value="completed" {% if task.status == 'completed' %}selected{% endif %}>مكتملة</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="category" class="form-label">التصنيف</label>
+                <select name="category" id="category" class="form-select">
+                    <option value="">بدون تصنيف</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if task.category and task.category.id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-success">{{ action }}</button>
+                <a href="{% url 'dashboard' %}" class="btn btn-secondary">إلغاء</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends 'tasks/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>لوحة المهام</h2>
+    <div class="d-flex align-items-center gap-2">
+    <input type="text" id="search-box" class="form-control flex-grow-1" placeholder="ابحث عن مهمة...">
+    <a href="{% url 'task_create' %}" class="btn btn-success" style="white-space: nowrap;">إضافة مهمة جديدة</a>
+</div>
+</div>
+
+<!-- فلترة المهام حسب الحالة والتصنيف -->
+<form method="get" class="row mb-3 g-2">
+    <div class="col-md-4">
+        <select name="category" class="form-select">
+            <option value="">كل التصنيفات</option>
+            {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if request.GET.category|default:'' == cat.id|stringformat:"s" %}selected{% endif %}>
+                {{ cat.name|escape }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-4">
+        <select name="status" class="form-select">
+            <option value="">كل الحالات</option>
+            <option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>غير مكتملة</option>
+            <option value="completed" {% if request.GET.status == 'completed' %}selected{% endif %}>مكتملة</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <button type="submit" class="btn btn-primary w-100">تصفية</button>
+    </div>
+</form>
+
+<!-- عرض المهام -->
+<div class="row g-3" id="tasks-container">
+  {% for task in tasks %}
+  <div class="col-md-4">
+    <div class="card h-100 shadow-sm card-task">
+      <div class="card-body">
+        <h5 class="card-title">{{ task.title|escape }}</h5>
+        <p class="card-text">{{ task.description|default:"-"|escape }}</p>
+        <p>
+          الحالة: 
+          {% if task.status == 'completed' %}<span class="badge bg-success">مكتملة</span>
+          {% else %}<span class="badge bg-warning text-dark">غير مكتملة</span>{% endif %}
+        </p>
+        <p>
+          التصنيف: {% if task.category %}{{ task.category.name|escape }}{% else %}-{% endif %}
+        </p>
+        <p>أنشئت في: {{ task.created_at|date:"Y-m-d H:i" }}</p>
+      </div>
+      <div class="card-footer d-flex justify-content-between">
+        <a href="{% url 'task_update' task.id %}" class="btn btn-sm btn-primary">تعديل</a>
+        <a href="{% url 'task_delete' task.id %}" class="btn btn-sm btn-danger" onclick="return confirm('هل أنت متأكد من حذف المهمة؟')">حذف</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <p class="text-center">لا توجد مهام حتى الآن</p>
+  </div>
+  {% endfor %}
+</div>
+
+<style>
+.card-task {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card-task:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+}
+.card-footer a {
+  transition: transform 0.2s;
+}
+.card-footer a:hover {
+  transform: translateY(-2px);
+}
+</style>
+
+<!-- البحث المباشر -->
+<script>
+const searchBox = document.getElementById('search-box');
+const tasksContainer = document.getElementById('tasks-container');
+
+searchBox.addEventListener('input', function() {
+    const query = this.value.trim();
+
+    fetch(`{% url 'dashboard' %}?q=${encodeURIComponent(query)}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.text())
+    .then(html => {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const tasksHtml = doc.getElementById('tasks-container').innerHTML;
+        tasksContainer.innerHTML = tasksHtml;
+    });
+});
+</script>
+
+{% endblock %}

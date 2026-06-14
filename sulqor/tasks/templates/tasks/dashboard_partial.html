@@ -1,0 +1,24 @@
+<!-- tasks/templates/tasks/dashboard_partial.html -->
+<div class="row g-3" id="tasks-container">
+  {% for task in tasks %}
+  <div class="col-md-4">
+    <div class="card h-100 shadow-sm card-task">
+      <div class="card-body">
+        <h5 class="card-title">{{ task.title|escape }}</h5>
+        <p class="card-text">{{ task.description|default:"-"|escape }}</p>
+        <p>الحالة: {% if task.status == 'completed' %}<span class="badge bg-success">مكتملة</span>{% else %}<span class="badge bg-warning text-dark">غير مكتملة</span>{% endif %}</p>
+        <p>التصنيف: {% if task.category %}{{ task.category.name|escape }}{% else %}-{% endif %}</p>
+        <p>أنشئت في: {{ task.created_at|date:"Y-m-d H:i" }}</p>
+      </div>
+      <div class="card-footer d-flex justify-content-between">
+        <a href="{% url 'task_update' task.id %}" class="btn btn-sm btn-primary">تعديل</a>
+        <a href="{% url 'task_delete' task.id %}" class="btn btn-sm btn-danger" onclick="return confirm('هل أنت متأكد من حذف المهمة؟')">حذف</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <p class="text-center">لا توجد مهام حتى الآن</p>
+  </div>
+  {% endfor %}
+</div>

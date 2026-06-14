@@ -1,0 +1,32 @@
+{% extends 'tasks/base.html' %}
+{% block content %}
+<div class="card shadow-sm p-4">
+  <h3 class="mb-3">الملف الشخصي</h3>
+
+  <!-- بيانات المستخدم -->
+  <ul class="list-group mb-4">
+    <li class="list-group-item"><strong>الاسم:</strong> {{ user.username }}</li>
+    <li class="list-group-item"><strong>البريد:</strong> {{ user.email }}</li>
+    <li class="list-group-item"><strong>عدد المهام:</strong> {{ user.task_set.count }}</li>
+    <li class="list-group-item"><strong>آخر تسجيل دخول:</strong> {{ user.last_login|date:"Y-m-d H:i" }}</li>
+  </ul>
+
+  <!-- تحديث البيانات -->
+  <form method="post" class="mb-3">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label class="form-label">اسم المستخدم</label>
+      <input type="text" name="username" class="form-control" value="{{ user.username }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">البريد الإلكتروني</label>
+      <input type="email" name="email" class="form-control" value="{{ user.email }}">
+    </div>
+    <button type="submit" class="btn btn-primary">تحديث البيانات</button>
+    <a href="{% url 'change_password' %}" class="btn btn-warning">تغيير كلمة المرور</a>
+    <a href="{% url 'delete_account' %}" class="btn btn-danger">حذف الحساب</a>
+
+   
+  </form>
+</div>
+{% endblock %}
